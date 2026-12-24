@@ -15,7 +15,7 @@
     "generate:icons": "node ../tools/branding/generate-icons.cjs",
     "package": "electron-builder --linux AppImage deb rpm tar.gz --x64 --publish never",
     "package:linux": "electron-builder --linux AppImage deb rpm tar.gz --x64 --arm64 --publish never",
-    "package:windows": "electron-builder --win nsis --x64 --ia32 --publish never && electron-builder --win portable --x64 --publish never",
+    "package:windows": "electron-builder --win nsis --x64 --publish never && electron-builder --win portable --x64 --publish never",
     "package:mac": "electron-builder --config ../tools/desktop/mac-config.cjs --mac dmg zip --arm64 --x64 --publish never",
     "test:print-viewer": "electron ../tests/desktop/print-viewer-contract.cjs"
   },
@@ -92,7 +92,7 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64", "ia32"] },
+        { "target": "nsis", "arch": ["x64"] },
         { "target": "portable", "arch": ["x64"] }
       ],
       "signExecutable": false,
