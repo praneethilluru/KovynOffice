@@ -1,0 +1,12 @@
+{
+  "sourceUrl": "https://github.com/praneethilluru/KovynOffice",
+  "blocks": [
+    { "text": "Copyright (C) 2026 Praneeth Reddy" },
+    { "text": "KovynOffice is a private, offline-first desktop and self-hosted office suite built by Praneeth Reddy. Full third-party and upstream licence notices are preserved in the LICENSE and NOTICE files shipped with the source distribution." },
+    { "text": "This version was built on {buildDate}." },
+    { "heading": "Licence" },
+    { "text": "This program is free software, licensed under the GNU Affero General Public License version 3 (AGPL-3.0-only). You may convey and modify this work under the terms of that licence: [View licence]({licenceUrl})" },
+    { "text": "This program is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE." },
+    { "text": "Source repository: [KovynOffice]({sourceUrl})" }
+  ]
+}

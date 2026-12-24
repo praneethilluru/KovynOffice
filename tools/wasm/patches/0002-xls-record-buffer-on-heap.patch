@@ -1,0 +1,59 @@
+diff --git a/MsBinaryFile/XlsFile/Format/Binary/CFRecord.cpp b/MsBinaryFile/XlsFile/Format/Binary/CFRecord.cpp
+index 97811e70d4..2e3595e79b 100644
+--- a/MsBinaryFile/XlsFile/Format/Binary/CFRecord.cpp
++++ b/MsBinaryFile/XlsFile/Format/Binary/CFRecord.cpp
+@@ -47,13 +47,23 @@
+ namespace XLS
+ {
+ 
+-char CFRecord::intData[MAX_RECORD_SIZE_XLSB];
++char* CFRecord::intData = nullptr;
++
++void CFRecord::ensureIntData()
++{
++    if (!intData)
++    {
++        intData = new char[MAX_RECORD_SIZE_XLSB]();
++    }
++}
++
+ 
+ // Create a record and read its data from the stream
+ CFRecord::CFRecord(CFStreamPtr stream, GlobalWorkbookInfoPtr global_info)
+ :	rdPtr(0), // seek to the start
+ 	global_info_(global_info)
+ {
++    ensureIntData();
+ 	file_ptr = static_cast<unsigned int>(stream->getStreamPointer());
+ 	*stream >> type_id_;
+ 	unsigned short size_short = 0;
+@@ -158,6 +168,7 @@ CFRecord::CFRecord(NSBinPptxRW::CBinaryFileReader &reader, GlobalWorkbookInfoPtr
+     rdPtr(0),
+ 	global_info_(global_info)
+ {
++    ensureIntData();
+     file_ptr = reinterpret_cast<std::uintptr_t>(reader.GetPointer(0)) ;
+     BYTE length = 0;
+     _UINT32 size = 0;
+@@ -214,6 +225,7 @@ CFRecord::CFRecord(CFRecordType::TypeId type_id, GlobalWorkbookInfoPtr global_in
+ 	rdPtr(0),
+ 	global_info_(global_info)
+ {
++    ensureIntData();
+ }
+ 
+ CFRecord::~CFRecord()
+diff --git a/MsBinaryFile/XlsFile/Format/Binary/CFRecord.h b/MsBinaryFile/XlsFile/Format/Binary/CFRecord.h
+index 04f38ad321..d75dee4ffb 100644
+--- a/MsBinaryFile/XlsFile/Format/Binary/CFRecord.h
++++ b/MsBinaryFile/XlsFile/Format/Binary/CFRecord.h
+@@ -189,7 +189,8 @@ private:
+ 	char*  data_ = 0;
+ 	BYTE   sizeOfRecordTypeRecordLength = 0; //size RecordType and RecordLength
+ 	size_t rdPtr = 0;
+-	static char intData[MAX_RECORD_SIZE_XLSB];
++	static char* intData;
++	static void ensureIntData();
+ 
+ 	GlobalWorkbookInfoPtr global_info_;
+ };

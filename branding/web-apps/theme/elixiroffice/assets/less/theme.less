@@ -1,0 +1,37 @@
+// KovynOffice European-Minimalist Theme
+// Swiss International Typographic / Braun-inspired design tokens
+// This file is loaded AFTER the main LESS files, so it overrides variables cleanly.
+
+// ==========================================================================
+// Brand Palette: Deep Slate + Electric Indigo
+// ==========================================================================
+@nc-primary: #4F46E5;
+@nc-primary-dark: #4338CA;
+@nc-primary-light: #818CF8;
+
+@kovyn-obsidian: #090D16;
+@kovyn-slate: #0F172A;
+@kovyn-slate-elevated: #1E293B;
+@kovyn-paper: #F8FAFC;
+@kovyn-border-light: rgba(15, 23, 42, 0.10);
+@kovyn-border-dark: rgba(148, 163, 184, 0.16);
+
+// Logo paths (used by overrides.less)
+@theme-logo-light-url: '@{common-image-const-path}/header/logo_light.svg';
+@theme-logo-dark-url: '@{common-image-const-path}/header/logo_dark.svg';
+
+// About dialog logos
+@theme-about-logo-url: '@{common-image-const-path}/about/logo.svg';
+@theme-about-logo-dark-url: '@{common-image-const-path}/about/logo.svg';
+
+// Single UI accent colour (tabs, focus rings, primary buttons, selection outlines)
+@elixir-accent: @nc-primary;
+@kovyn-accent: @nc-primary;
+
+// Override brand colors
+@brand-primary: @kovyn-accent;
+
+// ==========================================================================
+// Load CSS Overrides
+// ==========================================================================
+@import "overrides.less";

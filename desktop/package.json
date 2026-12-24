@@ -1,0 +1,190 @@
+{
+  "name": "kovynoffice-desktop",
+  "version": "1.0.0",
+  "description": "KovynOffice — private, offline-first desktop office suite by Praneeth Reddy",
+  "main": "main.cjs",
+  "license": "AGPL-3.0-only",
+  "author": "Praneeth Reddy",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/praneethilluru/KovynOffice.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test ../tests/desktop/*.test.cjs",
+    "generate:icons": "node ../tools/branding/generate-icons.cjs",
+    "package": "electron-builder --linux AppImage deb rpm tar.gz --x64 --publish never",
+    "package:linux": "electron-builder --linux AppImage deb rpm tar.gz --x64 --arm64 --publish never",
+    "package:windows": "electron-builder --win nsis --x64 --ia32 --publish never && electron-builder --win portable --x64 --publish never",
+    "package:mac": "electron-builder --config ../tools/desktop/mac-config.cjs --mac dmg zip --arm64 --x64 --publish never",
+    "test:print-viewer": "electron ../tests/desktop/print-viewer-contract.cjs"
+  },
+  "devDependencies": {
+    "electron": "44.13.3",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "com.praneeth.kovynoffice",
+    "productName": "KovynOffice",
+    "copyright": "Copyright © 2026 Praneeth Reddy",
+    "electronVersion": "44.13.3",
+    "asar": true,
+    "publish": null,
+    "artifactName": "KovynOffice-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "*.cjs",
+      "*.js",
+      "*.html",
+      "*.css",
+      "helpers/**/*",
+      "package.json",
+      "tab-strings.json",
+      "interface-size-strings.json",
+      "icon.png",
+      "build/tray-template*.png",
+      "build-info.json",
+      "update-cache.yml",
+      "!build-identity-before-pack.cjs",
+      "!qa/**",
+      "!QA-DO-NOT-PUBLISH.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["docx", "doc", "docm", "dotx", "odt", "rtf", "txt", "tex", "epub", "html", "htm"],
+        "name": "KovynOffice Text Document",
+        "role": "Editor",
+        "icon": "build/doc-icons/eo-doc-text"
+      },
+      {
+        "ext": ["xlsx", "xls", "xlsm", "xltx", "ods", "csv", "tsv", "json", "xml", "sqlite", "db", "parquet"],
+        "name": "KovynOffice Spreadsheet & Data",
+        "role": "Editor",
+        "icon": "build/doc-icons/eo-doc-sheet"
+      },
+      {
+        "ext": ["pptx", "ppt", "potx", "ppsx", "odp"],
+        "name": "KovynOffice Presentation",
+        "role": "Editor",
+        "icon": "build/doc-icons/eo-doc-slides"
+      },
+      {
+        "ext": ["pdf"],
+        "name": "PDF Document",
+        "role": "Editor",
+        "icon": "build/doc-icons/eo-doc-pdf"
+      },
+      {
+        "ext": ["md", "markdown"],
+        "name": "Markdown Document",
+        "role": "Editor",
+        "icon": "build/doc-icons/eo-doc-markdown"
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64", "ia32"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "signExecutable": false,
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "KovynOffice",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "perMachine": false
+    },
+    "portable": {
+      "artifactName": "KovynOffice-${version}-portable-${arch}.exe"
+    },
+    "linux": {
+      "target": [
+        { "target": "AppImage", "arch": ["x64", "arm64"] },
+        { "target": "deb", "arch": ["x64"] },
+        { "target": "rpm", "arch": ["x64"] },
+        { "target": "tar.gz", "arch": ["x64"] }
+      ],
+      "category": "Office",
+      "executableName": "kovynoffice",
+      "maintainer": "Praneeth Reddy",
+      "icon": "build/icons",
+      "syncDesktopName": true,
+      "desktop": {
+        "entry": {
+          "Name": "KovynOffice",
+          "GenericName": "Office Suite",
+          "Comment": "Private, offline-first documents, spreadsheets, and presentations",
+          "Categories": "Office;WordProcessor;Spreadsheet;Presentation;",
+          "StartupWMClass": "KovynOffice",
+          "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.spreadsheet;application/vnd.oasis.opendocument.presentation;application/rtf;text/csv;text/tab-separated-values;text/markdown;application/pdf;application/x-tex;application/epub+zip;application/json;application/xml;application/vnd.openxmlformats-officedocument.presentationml.slideshow;application/vnd.ms-excel;text/plain;"
+        }
+      }
+    },
+    "mac": {
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "identity": null,
+      "hardenedRuntime": false,
+      "notarize": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extraResources": [
+        {
+          "from": "mac-licenses/LICENSE",
+          "to": "LICENSE.electron"
+        },
+        {
+          "from": "mac-licenses/LICENSES.chromium.html",
+          "to": "LICENSES.chromium.html"
+        }
+      ]
+    },
+    "dmg": {
+      "title": "KovynOffice ${version}",
+      "background": "build/dmg-background.png",
+      "icon": "build/icon.icns",
+      "window": {
+        "width": 660,
+        "height": 420
+      },
+      "contents": [
+        { "x": 170, "y": 228 },
+        { "x": 490, "y": 228, "type": "link", "path": "/Applications" }
+      ]
+    },
+    "appImage": {
+      "artifactName": "KovynOffice-${version}-${arch}.AppImage"
+    },
+    "beforePack": "./build-identity-before-pack.cjs"
+  },
+  "desktopName": "com.praneeth.kovynoffice.desktop",
+  "dependencies": {
+    "@elixiroffice/lazy-val-shim": "file:vendor/lazy-val-shim",
+    "@noble/hashes": "2.4.0",
+    "electron-updater": "6.8.9"
+  },
+  "overrides": {
+    "electron-updater": {
+      "lazy-val": "file:../../vendor/lazy-val-shim"
+    }
+  }
+}

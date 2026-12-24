@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=KovynOffice
+GenericName=Office Suite
+Comment=Private, offline-first documents, spreadsheets, and presentations
+Exec=kovynoffice %U
+Icon=kovynoffice
+Terminal=false
+Type=Application
+Categories=Office;WordProcessor;Spreadsheet;Presentation;
+StartupWMClass=KovynOffice
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.spreadsheet;application/vnd.oasis.opendocument.presentation;application/rtf;text/csv;text/tab-separated-values;text/markdown;application/pdf;application/x-tex;application/epub+zip;application/json;application/xml;application/vnd.openxmlformats-officedocument.presentationml.slideshow;application/vnd.ms-excel;text/plain;

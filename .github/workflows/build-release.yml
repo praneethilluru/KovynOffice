@@ -1,0 +1,128 @@
+name: Build & Release KovynOffice
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows (x64 & ia32 NSIS + Portable)
+            os: windows-latest
+            cmd: npm run package:windows
+            artifact: desktop/dist/*.exe
+          - label: Linux (AppImage x64/arm64, deb, rpm, tar.gz)
+            os: ubuntu-latest
+            cmd: npm run package:linux
+            artifact: |
+              desktop/dist/*.AppImage
+              desktop/dist/*.deb
+              desktop/dist/*.rpm
+              desktop/dist/*.tar.gz
+          - label: macOS (arm64 & x64 DMG + ZIP)
+            os: macos-latest
+            cmd: npm run package:mac
+            artifact: |
+              desktop/dist/*.dmg
+              desktop/dist/*.zip
+
+    steps:
+      - name: Checkout KovynOffice
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Regenerate KovynOffice icons
+        run: node tools/branding/generate-icons.cjs
+
+      - name: Run unit test suite
+        working-directory: desktop
+        run: node --test ../tests/desktop/formats.test.cjs ../tests/desktop/menu.test.cjs ../tests/desktop/resources.test.cjs ../tests/desktop/tabs-renderer.test.cjs ../tests/desktop/window-chrome.test.cjs ../tests/desktop/kovyn-features.test.cjs
+
+      - name: Prepare build identity & resources
+        shell: bash
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const bi = require('./desktop/build-identity.cjs');
+            const pkgPath = path.join('desktop', 'package.json');
+            const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+            const tag = (process.env.GITHUB_REF_NAME || '').replace(/^v/, '');
+            const base = /^\d+\.\d+\.\d+$/.test(tag) ? tag : pkg.version;
+            const buildNum = Math.max(1, Math.min(65535, Number(process.env.GITHUB_RUN_NUMBER || 1)));
+            const sha = /^[a-f0-9]{40}$/i.test(process.env.GITHUB_SHA || '') ? process.env.GITHUB_SHA.toLowerCase() : '0'.repeat(40);
+            const identity = bi.create(base, 'final', buildNum, sha, sha);
+            pkg.version = identity.version;
+            pkg.build.buildNumber = String(identity.build_number);
+            pkg.build.buildVersion = identity.windows_version;
+            pkg.build.mac.bundleShortVersion = identity.mac_short_version;
+            pkg.build.mac.bundleVersion = identity.mac_bundle_version;
+            fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+            fs.writeFileSync(path.join('desktop', 'build-info.json'), JSON.stringify(identity, null, 2) + '\n');
+            fs.mkdirSync(path.join('desktop', 'assets'), { recursive: true });
+            const manifestPath = path.join('desktop', 'assets', 'desktop-manifest.json');
+            if (!fs.existsSync(manifestPath)) fs.writeFileSync(manifestPath, JSON.stringify({ files: {}, packed: { archive: '', files: {} } }, null, 2));
+            console.log('Prepared build identity:', bi.label(identity));
+          "
+
+      - name: Fetch verified Electron notices (macOS)
+        if: runner.os == 'macOS'
+        run: node tools/desktop/mac-licenses.cjs "${{ runner.temp }}/electron-cache"
+
+      - name: Build platform packages (unsigned-friendly)
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: ${{ matrix.cmd }}
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kovynoffice-${{ matrix.os }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: warn
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -lh release-assets
+
+      - name: Create & publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

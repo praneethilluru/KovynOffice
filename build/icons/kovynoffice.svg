@@ -1,0 +1,34 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- KovynOffice master geometric mark: folded document planes forming an abstract "K" -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="KovynOffice">
+  <defs>
+    <linearGradient id="kovyn-tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="kovyn-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#1E293B" stop-opacity="0.32"/>
+    </linearGradient>
+  </defs>
+  <!-- Dark-slate rounded squircle -->
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#kovyn-tile)"/>
+  <rect x="65" y="65" width="894" height="894" rx="207" fill="none" stroke="url(#kovyn-rim)" stroke-width="2"/>
+  <!-- Swiss grid hairline (ultra-subtle structural balance) -->
+  <g stroke="#94A3B8" stroke-opacity="0.06" stroke-width="1.5">
+    <line x1="276" y1="140" x2="276" y2="884"/>
+    <line x1="748" y1="140" x2="748" y2="884"/>
+    <line x1="140" y1="512" x2="884" y2="512"/>
+  </g>
+  <!-- Architectural folded-plane "K" (centered optically inside 276..748 x 240..784) -->
+  <!-- Spine plane (off-white sheet) -->
+  <rect x="276" y="240" width="116" height="544" rx="20" fill="#F8FAFC"/>
+  <!-- Upper wing plane (electric indigo folded sheet) -->
+  <polygon points="440,512 630,240 748,240 748,278 552,512" fill="#4F46E5"/>
+  <!-- Upper fold highlight strictly aligned to upper wing edge -->
+  <polygon points="630,240 748,240 748,278 656,388" fill="#818CF8"/>
+  <!-- Lower wing plane (crisp off-white folded sheet) -->
+  <polygon points="440,512 552,512 748,746 748,784 630,784" fill="#F8FAFC"/>
+  <!-- Lower fold hinge bevel strictly clipped to lower wing -->
+  <polygon points="440,512 552,512 598,567 486,567" fill="#818CF8"/>
+</svg>

@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="32" viewBox="0 0 160 32" role="img" aria-label="KovynOffice">
+  <g transform="translate(2 2) scale(0.02734375)">
+    <rect x="64" y="64" width="896" height="896" rx="208" fill="#111827"/>
+    <rect x="276" y="240" width="116" height="544" rx="20" fill="#F8FAFC"/>
+    <polygon points="440,512 630,240 748,240 748,278 552,512" fill="#4F46E5"/>
+    <polygon points="630,240 748,240 748,278 656,388" fill="#818CF8"/>
+    <polygon points="440,512 552,512 748,746 748,784 630,784" fill="#F8FAFC"/>
+    <polygon points="440,512 552,512 598,567 486,567" fill="#818CF8"/>
+  </g>
+  <text x="36" y="21.5" fill="#F8FAFC" font-family="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="16" font-weight="600" letter-spacing="-0.02em">KovynOffice</text>
+</svg>

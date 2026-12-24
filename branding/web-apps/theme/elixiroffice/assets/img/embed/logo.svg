@@ -1,0 +1,9 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- KovynOffice compact mark for light UI surfaces -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 1024 1024" role="img" aria-label="KovynOffice">
+  <rect x="276" y="240" width="116" height="544" rx="20" fill="#0F172A"/>
+  <polygon points="440,512 630,240 748,240 748,278 552,512" fill="#4F46E5"/>
+  <polygon points="630,240 748,240 748,278 656,388" fill="#818CF8"/>
+  <polygon points="440,512 552,512 748,746 748,784 630,784" fill="#0F172A"/>
+  <polygon points="440,512 552,512 598,567 486,567" fill="#818CF8"/>
+</svg>

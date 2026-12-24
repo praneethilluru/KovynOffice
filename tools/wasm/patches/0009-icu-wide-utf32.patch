@@ -1,0 +1,56 @@
+diff --git a/UnicodeConverter/UnicodeConverter.cpp b/UnicodeConverter/UnicodeConverter.cpp
+index 80d57d902b..83ec00aaa4 100644
+--- a/UnicodeConverter/UnicodeConverter.cpp
++++ b/UnicodeConverter/UnicodeConverter.cpp
+@@ -202,7 +202,13 @@ namespace NSUnicodeConverter
+ 					const UChar* pUCharStart = pUChar;
+ 					int32_t nUCharLength = 0;
+ 
++#ifdef EO_WASM
++					std::vector<UChar32> utf32(sInput, sInput + nInputLen);
++					u_strFromUTF32(pUChar, nUCharCapacity, &nUCharLength,
++					                 utf32.data(), (int32_t)utf32.size(), &status);
++#else
+ 					u_strFromWCS(pUChar, nUCharCapacity, &nUCharLength, sInput, (int32_t)nInputLen, &status);
++#endif
+ 					if (U_SUCCESS(status))
+ 					{
+ 						const UChar* pUCharLimit = pUCharStart + nUCharLength;
+@@ -263,7 +269,18 @@ namespace NSUnicodeConverter
+ 							sRes.resize(nTargetSize * 2);// UTF-16 uses 2 code-points per char
+ 							int32_t nResLen = 0;
+ 
++#ifdef EO_WASM
++							std::vector<UChar32> utf32(nTargetSize);
++							u_strToUTF32(utf32.data(), (int32_t)utf32.size(), &nResLen,
++							             targetStart, (int32_t)nTargetSize, &status);
++							if (U_SUCCESS(status))
++							{
++							    for (int32_t i = 0; i < nResLen; ++i)
++							    sRes[i] = static_cast<wchar_t>(utf32[i]);
++							}
++#else
+ 							u_strToWCS(&sRes[0], (int32_t)sRes.size(), &nResLen, targetStart, (int32_t)nTargetSize, &status);
++#endif
+ 							if (U_SUCCESS(status))
+ 							{
+ 								sRes.resize((size_t)nResLen);
+@@ -319,7 +336,18 @@ namespace NSUnicodeConverter
+ 							sRes.resize(nTargetSize * 2);// UTF-16 uses 2 code-points per char
+ 							int32_t nResLen = 0;
+ 
++#ifdef EO_WASM
++							std::vector<UChar32> utf32(nTargetSize);
++							u_strToUTF32(utf32.data(), (int32_t)utf32.size(), &nResLen,
++							             targetStart, (int32_t)nTargetSize, &status);
++							if (U_SUCCESS(status))
++							{
++							    for (int32_t i = 0; i < nResLen; ++i)
++							    sRes[i] = static_cast<wchar_t>(utf32[i]);
++							}
++#else
+ 							u_strToWCS(&sRes[0], (int32_t)sRes.size(), &nResLen, targetStart, (int32_t)nTargetSize, &status);
++#endif
+ 							if (U_SUCCESS(status))
+ 							{
+ 								sRes.resize((size_t)nResLen);

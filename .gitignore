@@ -1,0 +1,26 @@
+.env
+*.local
+node_modules/
+/out/
+__pycache__/
+desktop/dist/
+desktop/mac-licenses/
+*.exe
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+
+# Private documents: never commit to git.
+corpus/real/
+corpus-private/
+*.real.docx
+*.real.odt
+*.real.pdf
+fonts-user/
+*.ttf
+*.otf
+*.ttc
+
+# Generated during release builds.
+/desktop/build-info.json

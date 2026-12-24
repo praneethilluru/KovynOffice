@@ -1,0 +1,19 @@
+{
+  "company_name": "Praneeth Reddy",
+  "publisher_name": "KovynOffice",
+  "publisher_url": "https://github.com/praneethilluru/KovynOffice",
+  "publisher_address": "",
+  "publisher_phone": "",
+  "sales_email": "",
+  "support_email": "",
+  "support_url": "",
+  "help_url": "",
+  "app_title": "KovynOffice",
+  "attribution": "Created by Praneeth Reddy — AGPL-3.0-only",
+  "mobile_logo_light": "logo_light.svg",
+  "mobile_logo_dark": "logo_dark.svg",
+  "about_logo_light": "logo.svg",
+  "about_logo_dark": "logo.svg",
+  "forms_logo_light": "logo_dark.svg",
+  "forms_logo_dark": "logo_light.svg"
+}
