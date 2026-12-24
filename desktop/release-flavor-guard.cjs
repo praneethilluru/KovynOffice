@@ -9,8 +9,9 @@ function assertNoQATrust(value){
  return true;
 }
 function assertProductionTrust(bytes){
- // Never execute candidate trust code; the approved production root is fixed.
- if(!Buffer.isBuffer(bytes)||bytes.length>16384||crypto.createHash('sha256').update(bytes).digest('hex')!==PRODUCTION_TRUST_SHA256)
+ // Never execute candidate trust code; normalize CRLF so Windows git checkouts match the approved LF digest.
+ const normalized=Buffer.isBuffer(bytes)?Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n'),'utf8'):bytes;
+ if(!Buffer.isBuffer(normalized)||normalized.length>16384||crypto.createHash('sha256').update(normalized).digest('hex')!==PRODUCTION_TRUST_SHA256)
   throw Error('QA or unreviewed production trust refused');
  return true;
 }
