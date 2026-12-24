@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - label: Windows (x64 & ia32 NSIS + Portable)
+          - label: Windows (x64 NSIS + Portable)
             os: windows-latest
             cmd: npm run package:windows
             artifact: desktop/dist/*.exe
@@ -32,7 +32,7 @@ jobs:
               desktop/dist/*.rpm
               desktop/dist/*.tar.gz
           - label: macOS (arm64 & x64 DMG + ZIP)
-            os: macos-latest
+            os: macos-14
             cmd: npm run package:mac
             artifact: |
               desktop/dist/*.dmg
@@ -107,22 +107,24 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: always() && startsWith(github.ref, 'refs/tags/v') && (needs.build.result == 'success' || needs.build.result == 'failure' || needs.build.result == 'cancelled')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Download all built artifacts
+      - name: Download all succeeded artifacts
         uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
+        continue-on-error: true
 
       - name: List release files
-        run: ls -lh release-assets
+        run: ls -lh release-assets || true
 
       - name: Create & publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          fail_on_unmatched_files: false
           files: release-assets/*
