@@ -32,7 +32,7 @@ jobs:
               desktop/dist/*.rpm
               desktop/dist/*.tar.gz
           - label: macOS (arm64 & x64 DMG + ZIP)
-            os: macos-15
+            os: macos-15-intel
             cmd: npm run package:mac
             artifact: |
               desktop/dist/*.dmg
