@@ -265,6 +265,24 @@ async function open(selected) {
     const warm=window.EOWarmEditor;window.EOWarmEditor=null;
     const format=selected.format,kind={pdf:'pdf',docx:'word',odt:'word',xlsx:'cell',ods:'cell',pptx:'slide',odp:'slide'}[format];
     const warmUsable=!!warm?.frame&&warm.kind===kind&&warm.frame===document.querySelector('#workspace iframe')?.contentWindow;
+    if(selected.standalone===true||window.KovynStandalone===true){
+      compactChrome?.dispose();compactChrome=null;pdfCompatibility?.dispose();pdfCompatibility=null;controller?.dispose();controller=null;editor?.destroyEditor?.();
+      file=selected;$('home').hidden=true;$('workspace').hidden=false;status('');
+      if(selected.format==='pdf'&&window.KovynPdfViewer){
+        const blobUrl=selected.bytes?URL.createObjectURL(new Blob([selected.bytes],{type:'application/pdf'})):'';
+        window.KovynPdfViewer.open({id:selected.token,name:selected.name,url:blobUrl});
+        return;
+      }
+      editor=new DocsAPI.DocEditor('editor',{document:{title:selected.name}});
+      if(editor._textarea&&selected.bytes){
+        try{
+          const text=new TextDecoder('utf-8',{fatal:false}).decode(selected.bytes);
+          editor._textarea.value=text;
+          window.KovynUI?.updateReadingStats(text);
+        }catch{}
+      }
+      return;
+    }
     if(!kind)throw Error('Unsupported local format');
     if(!warmUsable){
       compactChrome?.dispose();compactChrome=null;pdfCompatibility?.dispose();pdfCompatibility=null;controller?.dispose();controller=null;editor?.destroyEditor();
@@ -801,6 +819,18 @@ eoDesktop.onAction(async (action,details)=>{
   if(action==='save-close'){const attemptId=details?.attemptId;if(typeof attemptId!=='string')return;try{if(await save())await eoDesktop.closeSaved(attemptId);}catch(error){fail(error)}finally{closeCheck=false;await eoDesktop.closeCancelled(attemptId).catch(()=>{});if(pendingRequested)setTimeout(drainPending,0);if(fontRefreshRequested)setTimeout(refreshFonts,0)}return}
   if(/^quick-(save|undo|redo|search)$/.test(action)){compactChrome?.perform(action.slice(6));return;}
   ({'tab-limit':()=>status(t('tabLimit')),'backstage-home':()=>backstage?.open().catch(fail),'external-error':()=>status(t('error')),settings:()=>showOptions(),fonts:()=>fontConsent(),'move-menu':()=>eoDesktop.moveMenu().catch(fail),close:()=>info?.capture?returnHome():eoDesktop.closeTab().catch(fail),home:()=>returnHome(),cancel:()=>abort?.abort(),'new-docx':()=>run(()=>eoDesktop.create('docx')),'new-xlsx':()=>run(()=>eoDesktop.create('xlsx')),'new-pptx':()=>run(()=>eoDesktop.create('pptx')),open:()=>run(()=>eoDesktop.choose()),save:()=>save(),'save-as':()=>save(true),export:()=>exportCopy(),pdf:()=>openPrint(false),print:()=>openPrint(true)}[action]||(()=>{}))();
+});
+window.addEventListener('kovyn:return-home',()=>{returnHome();});
+window.addEventListener('kovyn:open-starter-template',e=>{
+ const id=e.detail?.id;if(!id||!window.eoDesktop?.starterTemplate)return;
+ window.eoDesktop.starterTemplate(id).then(tpl=>{
+  if(!tpl)return;
+  file={token:crypto.randomUUID(),name:tpl.title+'.'+tpl.format,format:tpl.format,standalone:true};
+  $('home').hidden=true;$('workspace').hidden=false;
+  editor?.destroyEditor?.();
+  editor=new DocsAPI.DocEditor('editor',{document:{title:file.name}});
+  if(editor._textarea){editor._textarea.value=tpl.content;window.KovynUI?.updateReadingStats(tpl.content);}
+ }).catch(fail);
 });
 document.addEventListener('dragover',event=>{if(event.dataTransfer?.types.includes('Files')){event.preventDefault();document.body.classList.add('drag')}});
 document.addEventListener('dragleave',()=>document.body.classList.remove('drag'));document.addEventListener('drop',drop,true);

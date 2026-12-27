@@ -118,7 +118,7 @@ app.on('second-instance',(_event,argv)=>{if(captureOptions)return;for(const file
 app.on('open-file',(event,file)=>{event.preventDefault();if(captureOptions)return;const selected=documentPath(file);if(selected)enqueueFile(selected);});
 app.whenReady().then(async()=>{perfTrace.mark('startup','app-ready',{ms:Date.now()-perfBootStart});await perfTrace.span('startup','start-function',()=>start());perfTrace.mark('startup','first-window-shown');}).catch(async error=>{
  if(captureOptions){console.error(error.message);appClosing=true;if(win&&!win.isDestroyed())win.destroy();try{await cleanupCapture()}catch{await safety.log('capture-cleanup-failure')}finally{app.exit(1)}}
- else {dialog.showErrorBox('KovynOffice',t('error'));app.quit();}
+ else {dialog.showErrorBox('KovynOffice',error?.message?String(error.message):t('error'));app.quit();}
 }).catch(()=>{void safety.log('startup-failure');app.exit(1)});
 }
 async function cleanupCapture(){
@@ -461,9 +461,16 @@ async function prepareDocument(prepare){
 async function newBlank(format){
  return prepareDocument(async()=>{
   if(!['docx','xlsx','pptx'].includes(format))throw Error('Unsupported template');
-  const bytes=await fs.readFile(format==='docx'?path.join(assets,'desktop-home/blanks',documentLanguage()+'.docx'):path.join(assets,'templates','new.'+format));
-  clearDestination();documentState().current={token:crypto.randomUUID(),name:t('untitled')+'.'+format,format,target:null};documentState().dirty=false;title();
-  return {token:documentState().current.token,name:documentState().current.name,format,bytes:new Uint8Array(bytes),runtime:conversionRuntime,blankStart:true};
+  const templatePath=format==='docx'?path.join(assets,'desktop-home/blanks',documentLanguage()+'.docx'):path.join(assets,'templates','new.'+format);
+  let bytes,standalone=false;
+  try{bytes=await fs.readFile(templatePath);}
+  catch(error){
+   if(error?.code!=='ENOENT')throw error;
+   standalone=true;
+   bytes=Buffer.from(format==='xlsx'?'Column A,Column B,Column C\n':'','utf8');
+  }
+  clearDestination();documentState().current={token:crypto.randomUUID(),name:t('untitled')+'.'+format,format,target:null,standalone};documentState().dirty=false;title();
+  return {token:documentState().current.token,name:documentState().current.name,format,bytes:new Uint8Array(bytes),runtime:conversionRuntime,blankStart:true,standalone};
  });
 }
 async function openFile(filename,{fromSystem=false}={}){
@@ -968,10 +975,18 @@ async function start() {
   });
   if(!captureOptions)void updateController.offer(releaseNotice.notice()).catch(()=>safety.log('update-state-failure'));
   if(!captureOptions){await persist();}
-  const manifestBytes=await fs.readFile(path.join(assets,'desktop-manifest.json'));
-  const manifest=JSON.parse(manifestBytes);assetManifest=manifest;
-  if(!/^[a-zA-Z0-9-]+$/.test(manifest.conversion.artifact_version))throw Error('Invalid bundled conversion runtime');
-  conversionRuntime=resources.ORIGIN+'/example/local-assets/sdkjs/common/wasm-convert/runtime/'+manifest.conversion.artifact_version+'/';
+  let manifest={files:{},packed:{archive:'',files:{}}};
+  let manifestBytes=Buffer.from(JSON.stringify(manifest));
+  try{manifestBytes=await fs.readFile(path.join(assets,'desktop-manifest.json'));manifest=JSON.parse(manifestBytes);}
+  catch(error){if(error?.code!=='ENOENT')throw error;}
+  assetManifest=manifest;
+  const standaloneMode=!manifest.conversion?.artifact_version;
+  if(!standaloneMode){
+   if(!/^[a-zA-Z0-9-]+$/.test(manifest.conversion.artifact_version))throw Error('Invalid bundled conversion runtime');
+   conversionRuntime=resources.ORIGIN+'/example/local-assets/sdkjs/common/wasm-convert/runtime/'+manifest.conversion.artifact_version+'/';
+  }else{
+   conversionRuntime=null;
+  }
   const assetIdentity=crypto.createHash('sha256').update(manifestBytes).digest('hex').slice(0,16);
   fonts.configure({cacheDir:path.join(app.getPath('userData'),'font-index'),bundled:assets,bundleIdentity:assetIdentity});
   const ses=session.fromPartition((captureOptions?'kovynoffice-capture-':'persist:kovynoffice-desktop-')+assetIdentity);
@@ -1054,7 +1069,9 @@ async function start() {
     const recents=await require('./recent-files.cjs').metadata(settings.recents,async error=>{
       await safety.log('file-error');await safety.log(error?.code);
     });
-    const templates=JSON.parse(await fs.readFile(path.join(assets,'desktop-home/templates.json'),'utf8'));
+    let templates=[];
+    try{templates=JSON.parse(await fs.readFile(path.join(assets,'desktop-home/templates.json'),'utf8'));}
+    catch(error){if(error?.code!=='ENOENT')throw error;return {templates:[],recents};}
     const fontOptions=await templateFonts(templates,documentLanguage(),documentState().pending.length>0||!!documentState().initialSelection);
     return {templates:templates.map(item=>require('./templates.cjs').resolve(item,documentLanguage(),fontOptions)),recents};
   });
@@ -1063,7 +1080,16 @@ async function start() {
     releaseSession(registry.context());clearDestination();documentState().current=null;documentState().dirty=false;documentState().chromeState=null;title();return true;
   }));
   handle('template',id=>operation(()=>prepareDocument(async()=>{
-    const templates=JSON.parse(await fs.readFile(path.join(assets,'desktop-home/templates.json'),'utf8'));
+    let templates;
+    try{templates=JSON.parse(await fs.readFile(path.join(assets,'desktop-home/templates.json'),'utf8'));}
+    catch(error){
+      if(error?.code!=='ENOENT')throw error;
+      const starter=require('./starter-templates.cjs').getTemplate(String(id||''));
+      if(!starter)throw Error('Unknown template');
+      const bytes=Buffer.from(starter.content,'utf8');
+      clearDestination();documentState().current={token:crypto.randomUUID(),name:starter.title+'.'+starter.format,format:starter.format,target:null,standalone:true};documentState().dirty=false;title();
+      return {token:documentState().current.token,name:documentState().current.name,format:starter.format,bytes:new Uint8Array(bytes),runtime:null,standalone:true};
+    }
     const selected=templates.find(item=>item.id===id);if(!selected)throw Error('Unknown template');
     const fontOptions=await templateFonts([selected],documentLanguage());
     const template=require('./templates.cjs').resolve(selected,documentLanguage(),fontOptions);

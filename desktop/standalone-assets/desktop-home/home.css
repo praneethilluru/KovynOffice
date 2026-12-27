@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Standalone European-Minimalist Home Stylesheet for KovynOffice */
+*{box-sizing:border-box}
+.layout{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:calc(100dvh - 52px)}
+.rail{padding:16px 8px;display:flex;flex-direction:column;gap:4px;border-inline-end:1px solid var(--border);background:var(--kv-bg-subtle,#0B1220)}
+.rail-item{border:0;background:transparent;color:var(--text-2);font:inherit;cursor:pointer;border-radius:8px;display:flex;align-items:center;gap:10px;padding:10px 14px;text-align:start;width:100%}
+.rail-item:hover{background:var(--hover);color:var(--text)}
+.rail-item[aria-current=page]{background:var(--kv-accent-soft,rgba(129,140,248,.16));color:var(--kv-accent-text,#A5B4FC);font-weight:600}
+.rail-actions{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
+main{padding:32px 40px;max-width:1120px;width:100%}
+.section-title{font-size:20px;font-weight:600;letter-spacing:-0.02em;margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-top:12px}
+.tile{display:flex;flex-direction:column;gap:8px;background:transparent;border:0;padding:0;color:var(--text);cursor:pointer;text-align:start}
+.tile .thumb{display:flex;align-items:center;justify-content:center;height:148px;border:1px solid var(--border);border-radius:10px;background:var(--surface);position:relative;overflow:hidden}
+.tile .thumb .sheet{width:68%;height:76%;border-radius:4px;border:1px solid var(--border);background:linear-gradient(180deg,var(--kv-bg,#F8FAFC) 0%,var(--surface,#fff) 100%)}
+.tile-label{font-size:13px;font-weight:500}
+.recent{margin-top:34px}
+.recent-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.recent-fill{flex:1}
+.btn{border:1px solid var(--border-strong);background:var(--surface);color:var(--text);border-radius:7px;padding:7px 14px;font:13px system-ui,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn-primary{background:#4F46E5;border-color:#4F46E5;color:#fff}
+.recent-clear{border:0;background:none;color:var(--text-2);cursor:pointer;font-size:12px}
+.files{width:100%;border-collapse:collapse;font-size:13px}
+.files th{text-align:start;font-weight:500;color:var(--text-2);padding:8px 10px;border-bottom:1px solid var(--border)}
+.files td{padding:8px 10px;border-bottom:1px solid var(--border)}
+.file-where{display:block;font-size:11px;color:var(--text-2)}
+.recent-empty{color:var(--text-2);font-size:13px;padding:18px 0}
+.dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;min-height:180px;border:2px dashed var(--border-strong);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;margin-bottom:16px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:720px){main{padding:20px 18px}.layout{grid-template-columns:150px minmax(0,1fr)}}

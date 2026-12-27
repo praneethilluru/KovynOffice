@@ -52,7 +52,20 @@ async function response(request,assets,shell,transport,mediaFiles){
   const packed=transport&&root===assets&&Object.hasOwn(transport.packed.files,relative);
   if(packed)filename=path.join(assets,transport.packed.archive,relative);
   const record=packed?{bytes:transport.packed.files[relative]}:transport&&root===assets?transport.files[relative]:null;
-  if(transport&&root===assets&&!record)return new Response('Missing',{status:404});
+  if(transport&&root===assets&&!record){
+   const fallbackRoot=path.join(shell,'standalone-assets');
+   const fallbackFile=path.resolve(fallbackRoot,relative);
+   if(fallbackFile.startsWith(path.resolve(fallbackRoot)+path.sep)){
+    try{
+     const fbStat=await fs.stat(fallbackFile);
+     if(fbStat.isFile()){
+      const fbBody=request.method==='GET'?Readable.toWeb(createReadStream(fallbackFile)):null;
+      return new Response(fbBody,{headers:{'Content-Type':MIME[path.extname(fallbackFile)]||'application/octet-stream','Content-Length':String(fbStat.size),'Content-Security-Policy':policy(false),'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}});
+     }
+    }catch{}
+   }
+   return new Response('Missing',{status:404});
+  }
   let body=null,length=record?.bytes,range=null;
   const requested=request.method==='GET'?request.headers?.get('range'):null;
   if(requested&&!relative.endsWith('.html')){

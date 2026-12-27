@@ -41,6 +41,7 @@
       "*.html",
       "*.css",
       "helpers/**/*",
+      "standalone-assets/**/*",
       "package.json",
       "tab-strings.json",
       "interface-size-strings.json",

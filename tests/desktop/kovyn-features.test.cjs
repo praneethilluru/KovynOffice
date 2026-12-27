@@ -166,3 +166,35 @@ test('Diff engine, Data profiler, Document sanitizer, Reading analytics, and Tem
   assert.equal(list.length, 5);
   assert.ok(templates.getTemplate('ats-tech-resume').content.includes('Experience'));
 });
+
+test('locale.load falls back to built-in English when desktop-home assets are absent', async () => {
+  const locale = require('../../desktop/locale.cjs');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'kv-empty-assets-'));
+  try {
+    const info = await locale.load(dir, ['en-US']);
+    assert.equal(info.language, 'en');
+    assert.ok(info.strings.home);
+    assert.ok(info.strings.noRecent);
+    assert.ok(info.strings.error && info.strings.error !== 'error');
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('resources.response falls back to standalone-assets when missing from manifest', async () => {
+  const resources = require('../../desktop/resources.cjs');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'kv-manifest-'));
+  try {
+    const shell = path.resolve(__dirname, '../../desktop');
+    const handler = resources.response;
+    const transport = { files: {}, packed: { archive: '', files: {} }, html: new Map(), fetch: () => new Response('Missing', { status: 404 }) };
+    const r = await handler(new Request(resources.ORIGIN + '/example/local-assets/desktop-home/home.css'), dir, shell, transport);
+    assert.equal(r.status, 200);
+    assert.ok((await r.text()).includes('.rail-item'));
+    const r2 = await handler(new Request(resources.ORIGIN + '/example/local-assets/web-apps/apps/api/documents/api.js'), dir, shell, transport);
+    assert.equal(r2.status, 200);
+    assert.ok((await r2.text()).includes('KovynStandalone'));
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
