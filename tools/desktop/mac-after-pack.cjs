@@ -34,8 +34,9 @@ async function sealAdHoc(bundle) {
    finally {await handle.close();}
   }
  }}
- await collect(path.join(bundle,'Contents/Frameworks'));targets.push(bundle);
- for(const target of targets)cp.execFileSync('/usr/bin/codesign',['--force','--sign','-','--timestamp=none',target]);
+ await collect(path.join(bundle,'Contents/Frameworks'));
+ targets.push(bundle);
+ for(const target of targets)cp.execFileSync('/usr/bin/codesign',['--force','--deep','--sign','-','--timestamp=none',target]);
  cp.execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',bundle]);
 }
 async function afterPack(context) {
