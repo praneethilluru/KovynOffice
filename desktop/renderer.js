@@ -825,7 +825,8 @@ window.addEventListener('kovyn:open-starter-template',e=>{
  const id=e.detail?.id;if(!id||!window.eoDesktop?.starterTemplate)return;
  window.eoDesktop.starterTemplate(id).then(tpl=>{
   if(!tpl)return;
-  file={token:crypto.randomUUID(),name:tpl.title+'.'+tpl.format,format:tpl.format,standalone:true};
+  const routeExt=tpl.category==='Slides'?'pptx':tpl.category==='Sheets'&&tpl.format!=='json'?'csv':tpl.format;
+  file={token:crypto.randomUUID(),name:tpl.title+'.'+routeExt,format:tpl.format,standalone:true};
   $('home').hidden=true;$('workspace').hidden=false;
   editor?.destroyEditor?.();
   editor=new DocsAPI.DocEditor('editor',{document:{title:file.name}});
