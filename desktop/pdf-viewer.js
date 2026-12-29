@@ -46,7 +46,10 @@
       const btn = e.target.closest('[data-act]');
       if (!btn) return;
       const act = btn.dataset.act;
-      if (act === 'close') close();
+      if (act === 'close') {
+        close();
+        window.dispatchEvent(new CustomEvent('kovyn:return-home'));
+      }
       else if (act === 'zoom-in') setZoom(Math.min(250, current.zoom + 15));
       else if (act === 'zoom-out') setZoom(Math.max(50, current.zoom - 15));
       else if (act === 'add-note') {

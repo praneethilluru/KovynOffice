@@ -6,7 +6,7 @@ const SCHEME='eoapp',HOST='desktop.kovynoffice.invalid',ORIGIN=SCHEME+'://'+HOST
 const MIME={'.html':'text/html','.htm':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.gif':'image/gif','.bmp':'image/bmp','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.otf':'font/otf'};
 function policy(editor){
  const scripts=editor?"'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'":"'self'";
- return ["default-src 'none'",'script-src '+scripts,"style-src 'self' 'unsafe-inline'","img-src 'self' blob: data:","font-src 'self' blob: data:","connect-src 'self' blob: data:","worker-src 'self' blob:","frame-src 'self'","media-src 'self' blob: data:","object-src 'none'","base-uri 'none'","form-action 'none'"].join('; ');
+ return ["default-src 'none'",'script-src '+scripts,"style-src 'self' 'unsafe-inline'","img-src 'self' blob: data:","font-src 'self' blob: data:","connect-src 'self' blob: data:","worker-src 'self' blob:","frame-src 'self' blob: data:","media-src 'self' blob: data:","object-src 'none'","base-uri 'none'","form-action 'none'"].join('; ');
 }
 function resolve(url,assets,shell){
  let relative;try{relative=decodeURIComponent(url.pathname)}catch{return {status:400}}
